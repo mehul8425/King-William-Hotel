@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Services — King William Hotel</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.services-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:48px;overflow-x:auto;}
+.tab-btn{background:none;border:none;padding:16px 28px;font-family:'Montserrat',sans-serif;font-size:0.68rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.25s;}
+.tab-btn:hover{color:var(--navy);}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* Room number prompt */
+.room-prompt{background:var(--navy);padding:20px 28px;margin-bottom:36px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.room-prompt-label{font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.5);font-weight:600;}
+.room-prompt input{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:white;padding:9px 16px;font-family:'Montserrat',sans-serif;font-size:0.85rem;outline:none;width:120px;}
+.room-prompt input:focus{border-color:var(--gold);}
+.room-info-text{font-size:0.75rem;color:rgba(255,255,255,0.45);}
+
+/* MENU */
+.menu-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:28px;}
+.mcat{background:var(--light-gray);border:none;padding:9px 20px;font-size:0.63rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:600;color:var(--gray);transition:all 0.2s;}
+.mcat.active,.mcat:hover{background:var(--navy);color:var(--white);}
+
+.menu-layout{display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start;}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.menu-item{background:var(--white);border:1px solid var(--border);padding:20px;display:flex;gap:16px;align-items:flex-start;transition:border-color 0.2s;cursor:pointer;}
+.menu-item:hover{border-color:var(--gold);}
+.mi-emoji{font-size:2rem;line-height:1;flex-shrink:0;}
+.mi-info{flex:1;}
+.mi-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--navy);margin-bottom:4px;}
+.mi-desc{font-size:0.72rem;color:var(--gray);line-height:1.6;margin-bottom:8px;}
+.mi-footer{display:flex;align-items:center;justify-content:space-between;}
+.mi-price{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);}
+.mi-tag{font-size:0.6rem;background:var(--light-gray);padding:3px 8px;color:var(--gray);}
+
+/* Cart */
+.cart-box{position:sticky;top:96px;background:var(--navy);padding:28px;}
+.cart-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;}
+.cart-list{min-height:80px;margin-bottom:16px;}
+.cart-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);gap:8px;}
+.cart-row-name{font-size:0.78rem;color:rgba(255,255,255,0.85);flex:1;}
+.cart-row-qty{display:flex;align-items:center;gap:8px;}
+.qty-btn{background:rgba(255,255,255,0.1);border:none;color:white;width:24px;height:24px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background 0.2s;}
+.qty-btn:hover{background:var(--gold);color:var(--navy);}
+.qty-num{font-size:0.8rem;color:var(--white);min-width:20px;text-align:center;}
+.cart-row-price{font-size:0.8rem;color:var(--gold);min-width:50px;text-align:right;}
+.cart-empty{font-size:0.75rem;color:rgba(255,255,255,0.3);text-align:center;padding:20px 0;}
+.cart-subtotal{display:flex;justify-content:space-between;font-size:0.78rem;color:rgba(255,255,255,0.5);padding:8px 0;}
+.cart-total-line{display:flex;justify-content:space-between;font-family:'Playfair Display',serif;font-size:1.2rem;border-top:1px solid rgba(184,151,58,0.3);padding-top:14px;margin-top:4px;}
+.cart-total-val{color:var(--gold);}
+.special-note{background:rgba(255,255,255,0.05);border:none;color:rgba(255,255,255,0.7);padding:10px 14px;font-family:'Montserrat',sans-serif;font-size:0.75rem;width:100%;resize:none;margin:14px 0;outline:none;}
+
+/* HOUSEKEEPING */
+.hk-layout{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.hk-services{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
+.hk-svc{background:var(--white);border:2px solid var(--border);padding:24px;cursor:pointer;transition:all 0.25s;text-align:center;}
+.hk-svc:hover,.hk-svc.sel{border-color:var(--gold);background:rgba(184,151,58,0.03);}
+.hk-svc-icon{font-size:2rem;margin-bottom:12px;}
+.hk-svc-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--navy);margin-bottom:4px;}
+.hk-svc-desc{font-size:0.72rem;color:var(--gray);}
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 28px;}
+.time-pill{background:var(--light-gray);border:1px solid transparent;padding:10px;text-align:center;font-size:0.72rem;cursor:pointer;transition:all 0.2s;}
+.time-pill:hover,.time-pill.sel{background:var(--navy);color:var(--white);}
+
+/* CONCIERGE */
+.concierge-services{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:36px;}
+.cs-card{background:var(--white);border:1px solid var(--border);padding:28px;transition:all 0.25s;cursor:pointer;}
+.cs-card:hover,.cs-card.sel{border-color:var(--gold);box-shadow:0 4px 20px rgba(184,151,58,0.1);}
+.cs-icon{font-size:2rem;margin-bottom:12px;}
+.cs-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--navy);margin-bottom:6px;}
+.cs-desc{font-size:0.73rem;color:var(--gray);line-height:1.7;}
+
+/* SPA */
+.spa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:28px;}
+.spa-item{background:var(--white);border:1px solid var(--border);padding:24px;display:flex;justify-content:space-between;align-items:center;transition:border-color 0.2s;}
+.spa-item:hover{border-color:var(--gold);}
+.spa-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--navy);margin-bottom:4px;}
+.spa-duration{font-size:0.7rem;color:var(--gray);}
+.spa-price{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);}
+
+@media(max-width:900px){
+  .menu-layout{grid-template-columns:1fr;}
+  .cart-box{position:static;}
+  .menu-grid{grid-template-columns:1fr;}
+  .hk-layout{grid-template-columns:1fr;}
+  .hk-services{grid-template-columns:1fr 1fr;}
+  .concierge-services{grid-template-columns:1fr 1fr;}
+  .spa-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-brand">
+    <span class="nav-brand-name">King William Hotel</span>
+    <span class="nav-brand-sub">Luxury & Suites</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="rooms.html" class="nav-link">Rooms</a>
+    <a href="reserve.html" class="nav-link">Reservations</a>
+    <a href="services.html" class="nav-link active">Services</a>
+    <a href="orders.html" class="nav-link" style="display:inline-flex;align-items:center;gap:6px">
+      Orders <span class="nav-badge" id="nav-badge" style="display:none">0</span>
+    </a>
+    <a href="reserve.html" class="nav-btn">Book Now</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <p class="page-eyebrow">In-Stay Experience</p>
+    <h1 class="page-title">Hotel <em>Services</em></h1>
+    <div class="gold-line"></div>
+    <p class="page-subtitle">Everything you need delivered directly to your room — 24 hours a day</p>
+  </div>
+</div>
+
+<div class="page-content">
+
+  <!-- ROOM NUMBER PROMPT -->
+  <div class="room-prompt">
+    <div>
+      <div class="room-prompt-label">Your Room Number</div>
+    </div>
+    <input type="text" id="guest-room" placeholder="e.g. 412" oninput="updateRoomDisplay()">
+    <div>
+      <div class="room-prompt-label">Booking ID (optional)</div>
+    </div>
+    <input type="text" id="guest-booking-id" placeholder="e.g. KWH-001" oninput="updateRoomDisplay()">
+    <span class="room-info-text" id="room-info-text">Enter your room number to place orders</span>
+  </div>
+
+  <!-- TABS -->
+  <div class="services-tabs">
+    <button class="tab-btn active" onclick="switchTab('room-service',this)">🍽️ Room Service</button>
+    <button class="tab-btn" onclick="switchTab('housekeeping',this)">🧹 Housekeeping</button>
+    <button class="tab-btn" onclick="switchTab('concierge',this)">🛎️ Concierge</button>
+    <button class="tab-btn" onclick="switchTab('spa',this)">💆 Spa & Wellness</button>
+    <button class="tab-btn" onclick="switchTab('laundry',this)">👔 Laundry</button>
+  </div>
+
+  <!-- ROOM SERVICE -->
+  <div class="tab-panel active" id="tab-room-service">
+    <div class="menu-cats">
+      <button class="mcat active" onclick="filterMenu('all',this)">All Items</button>
+      <button class="mcat" onclick="filterMenu('breakfast',this)">Breakfast</button>
+      <button class="mcat" onclick="filterMenu('mains',this)">Mains</button>
+      <button class="mcat" onclick="filterMenu('snacks',this)">Snacks</button>
+      <button class="mcat" onclick="filterMenu('desserts',this)">Desserts</button>
+      <button class="mcat" onclick="filterMenu('drinks',this)">Drinks</button>
+    </div>
+    <div class="menu-layout">
+      <div class="menu-grid" id="menu-grid"></div>
+      <div class="cart-box">
+        <div class="cart-title">
+          <span>🛒 Your Order</span>
+          <span style="font-family:'Montserrat',sans-serif;font-size:0.65rem;color:rgba(255,255,255,0.4)" id="cart-count">0 items</span>
+        </div>
+        <div class="cart-list" id="cart-list"><div class="cart-empty">Add items from the menu</div></div>
+        <div class="cart-subtotal"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+        <div class="cart-subtotal"><span>Service Charge (10%)</span><span id="cart-service">$0.00</span></div>
+        <div class="cart-total-line"><span>Total</span><span class="cart-total-val" id="cart-total">$0.00</span></div>
+        <textarea class="special-note" rows="2" id="order-note" placeholder="Special instructions (allergies, preferences...)"></textarea>
+        <button class="btn btn-gold" style="width:100%;padding:14px;" onclick="placeOrder()">Place Order →</button>
+        <p style="font-size:0.62rem;color:rgba(255,255,255,0.3);text-align:center;margin-top:10px;">Delivery: 30–45 minutes · Available 24/7</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOUSEKEEPING -->
+  <div class="tab-panel" id="tab-housekeeping">
+    <div class="hk-layout">
+      <div>
+        <h3 class="section-title">Select Service</h3>
+        <div class="hk-services" id="hk-services">
+          <div class="hk-svc" onclick="selHK(this,'Daily Turndown')"><div class="hk-svc-icon">🛏️</div><div class="hk-svc-name">Daily Turndown</div><div class="hk-svc-desc">Fresh linens, towels & room tidy</div></div>
+          <div class="hk-svc" onclick="selHK(this,'Deep Clean')"><div class="hk-svc-icon">🧼</div><div class="hk-svc-name">Deep Clean</div><div class="hk-svc-desc">Full thorough room cleaning</div></div>
+          <div class="hk-svc" onclick="selHK(this,'Fresh Linens')"><div class="hk-svc-icon">🪴</div><div class="hk-svc-name">Fresh Linens</div><div class="hk-svc-desc">Replace bedding & pillowcases</div></div>
+          <div class="hk-svc" onclick="selHK(this,'Extra Towels')"><div class="hk-svc-icon">🚿</div><div class="hk-svc-name">Extra Towels</div><div class="hk-svc-desc">Bath, hand & face towels</div></div>
+          <div class="hk-svc" onclick="selHK(this,'Minibar Restock')"><div class="hk-svc-icon">🧃</div><div class="hk-svc-name">Minibar Restock</div><div class="hk-svc-desc">Snacks, drinks & beverages</div></div>
+          <div class="hk-svc" onclick="selHK(this,'Do Not Disturb Cancel')"><div class="hk-svc-icon">🚫</div><div class="hk-svc-name">DND Cancel</div><div class="hk-svc-desc">Ready for housekeeping now</div></div>
+        </div>
+        <h4 style="font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-bottom:12px;font-weight:600;">Preferred Time Slot</h4>
+        <div class="time-grid" id="time-grid">
+          <div class="time-pill" onclick="selTime(this)">8:00 AM</div>
+          <div class="time-pill" onclick="selTime(this)">9:00 AM</div>
+          <div class="time-pill" onclick="selTime(this)">10:00 AM</div>
+          <div class="time-pill" onclick="selTime(this)">11:00 AM</div>
+          <div class="time-pill" onclick="selTime(this)">12:00 PM</div>
+          <div class="time-pill" onclick="selTime(this)">1:00 PM</div>
+          <div class="time-pill" onclick="selTime(this)">2:00 PM</div>
+          <div class="time-pill" onclick="selTime(this)">3:00 PM</div>
+          <div class="time-pill" onclick="selTime(this)">4:00 PM</div>
+          <div class="time-pill" onclick="selTime(this)">5:00 PM</div>
+          <div class="time-pill" onclick="selTime(this)">6:00 PM</div>
+          <div class="time-pill" onclick="selTime(this)">ASAP</div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Additional Notes</label>
+          <textarea class="form-textarea" id="hk-notes" rows="2" placeholder="Any specific instructions for housekeeping..."></textarea>
+        </div>
+        <button class="btn btn-gold" onclick="scheduleHK()" style="padding:14px 40px;">Schedule Housekeeping →</button>
+      </div>
+      <div>
+        <h3 class="section-title">Housekeeping Info</h3>
+        <div style="background:var(--white);border:1px solid var(--border);padding:28px;">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div style="display:flex;gap:14px;align-items:flex-start;"><span style="font-size:1.5rem;">⏰</span><div><div style="font-weight:600;font-size:0.85rem;color:var(--navy);margin-bottom:4px;">Standard Hours</div><div style="font-size:0.75rem;color:var(--gray);">Daily housekeeping 8:00 AM – 6:00 PM</div></div></div>
+            <div style="display:flex;gap:14px;align-items:flex-start;"><span style="font-size:1.5rem;">🆓</span><div><div style="font-weight:600;font-size:0.85rem;color:var(--navy);margin-bottom:4px;">Complimentary</div><div style="font-size:0.75rem;color:var(--gray);">Daily turndown service included with all rooms</div></div></div>
+            <div style="display:flex;gap:14px;align-items:flex-start;"><span style="font-size:1.5rem;">📞</span><div><div style="font-weight:600;font-size:0.85rem;color:var(--navy);margin-bottom:4px;">Urgent Requests</div><div style="font-size:0.75rem;color:var(--gray);">Call front desk at ext. 0 for urgent needs</div></div></div>
+            <div style="display:flex;gap:14px;align-items:flex-start;"><span style="font-size:1.5rem;">🌿</span><div><div style="font-weight:600;font-size:0.85rem;color:var(--navy);margin-bottom:4px;">Eco Program</div><div style="font-size:0.75rem;color:var(--gray);">Skip daily linen change to reduce our footprint</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCIERGE -->
+  <div class="tab-panel" id="tab-concierge">
+    <h3 class="section-title" style="margin-bottom:8px;">What Can We Arrange?</h3>
+    <p class="section-sub">Select a service type and fill in your request</p>
+    <div class="concierge-services" id="concierge-services">
+      <div class="cs-card" onclick="selCS(this,'Restaurant Reservation')"><div class="cs-icon">🍴</div><div class="cs-name">Restaurant Booking</div><div class="cs-desc">Reserve tables at the finest restaurants in the city.</div></div>
+      <div class="cs-card" onclick="selCS(this,'Airport Transfer')"><div class="cs-icon">✈️</div><div class="cs-name">Airport Transfer</div><div class="cs-desc">Seamless pickup and drop-off with our luxury fleet.</div></div>
+      <div class="cs-card" onclick="selCS(this,'City Tour')"><div class="cs-icon">🗺️</div><div class="cs-name">City Tour</div><div class="cs-desc">Guided tours and local experiences hand-picked for you.</div></div>
+      <div class="cs-card" onclick="selCS(this,'Show / Event Tickets')"><div class="cs-icon">🎭</div><div class="cs-name">Entertainment</div><div class="cs-desc">Theater, concerts, sporting events, and more.</div></div>
+      <div class="cs-card" onclick="selCS(this,'Floral Arrangement')"><div class="cs-icon">💐</div><div class="cs-name">Floral Arrangement</div><div class="cs-desc">Fresh flowers and special romantic setups in your room.</div></div>
+      <div class="cs-card" onclick="selCS(this,'Business Services')"><div class="cs-icon">💼</div><div class="cs-name">Business Services</div><div class="cs-desc">Meeting rooms, printing, secretarial support.</div></div>
+    </div>
+    <div style="background:var(--white);border:1px solid var(--border);padding:32px;">
+      <div id="selected-service" style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:20px;">No service selected — click one above</div>
+      <div class="form-row" style="margin-bottom:20px;">
+        <div class="form-group">
+          <label class="form-label">Preferred Date</label>
+          <input type="date" class="form-input" id="cs-date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Time</label>
+          <input type="time" class="form-input" id="cs-time">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:20px;">
+        <label class="form-label">Details & Special Requests</label>
+        <textarea class="form-textarea" id="cs-details" placeholder="Please describe exactly what you need — the more detail, the better we can serve you..."></textarea>
+      </div>
+      <button class="btn btn-gold" onclick="submitConcierge()" style="padding:14px 40px;">Submit Request →</button>
+    </div>
+  </div>
+
+  <!-- SPA -->
+  <div class="tab-panel" id="tab-spa">
+    <h3 class="section-title" style="margin-bottom:8px;">Spa & Wellness Menu</h3>
+    <p class="section-sub">Book an in-room treatment or visit our spa on Level 2</p>
+    <div class="spa-grid" id="spa-grid"></div>
+    <div style="background:var(--white);border:1px solid var(--border);padding:32px;margin-top:8px;">
+      <h4 class="section-title" style="font-size:1.1rem;margin-bottom:20px;">Book a Treatment</h4>
+      <div class="form-row" style="margin-bottom:20px;">
+        <div class="form-group">
+          <label class="form-label">Treatment</label>
+          <select class="form-select" id="spa-treatment">
+            <option>Swedish Massage (60 min) — $120</option>
+            <option>Deep Tissue Massage (90 min) — $180</option>
+            <option>Hot Stone Therapy (75 min) — $160</option>
+            <option>Facial (60 min) — $100</option>
+            <option>Couples Massage (90 min) — $300</option>
+            <option>Aromatherapy (60 min) — $140</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <select class="form-select">
+            <option>Spa Suite (Level 2)</option>
+            <option>In-Room Treatment</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:20px;">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" id="spa-date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time</label>
+          <select class="form-select">
+            <option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option>
+            <option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option>
+            <option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="bookSpa()" style="padding:14px 40px;">Book Treatment →</button>
+    </div>
+  </div>
+
+  <!-- LAUNDRY -->
+  <div class="tab-panel" id="tab-laundry">
+    <h3 class="section-title" style="margin-bottom:8px;">Laundry & Dry Cleaning</h3>
+    <p class="section-sub">Request collection by 9AM for same-day return by 6PM</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px;">
+      <div style="background:var(--white);border:1px solid var(--border);padding:28px;">
+        <h4 style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:16px;">Laundry Services</h4>
+        <div style="display:flex;flex-direction:column;gap:12px;" id="laundry-items"></div>
+      </div>
+      <div style="background:var(--white);border:1px solid var(--border);padding:28px;">
+        <h4 style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:16px;">Dry Cleaning</h4>
+        <div style="display:flex;flex-direction:column;gap:12px;" id="drycleaning-items"></div>
+      </div>
+    </div>
+    <div style="background:var(--white);border:1px solid var(--border);padding:28px;margin-bottom:20px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Collection Time</label>
+          <select class="form-select">
+            <option>ASAP (within 30 min)</option>
+            <option>This Morning (8-10 AM)</option>
+            <option>This Afternoon (12-2 PM)</option>
+            <option>This Evening (5-7 PM)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Return Preference</label>
+          <select class="form-select">
+            <option>Same Day (before 6 PM)</option>
+            <option>Next Morning (before 9 AM)</option>
+            <option>Express (3 hours, +$20)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:16px;">
+        <label class="form-label">Special Instructions</label>
+        <input type="text" class="form-input" id="laundry-notes" placeholder="e.g. Handle with care, starch preferred...">
+      </div>
+    </div>
+    <button class="btn btn-gold" onclick="requestLaundry()" style="padding:14px 40px;">Request Pickup →</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="shared.js"></script>
+<script>
+// ── STATE ──
+let cart = {}; // { id: {item, qty} }
+let selectedHK = null, selectedTime = null, selectedCS = null;
+
+// ── MENU DATA ──
+const menuItems = [
+  {id:'m1',cat:'breakfast',emoji:'🥐',name:'Continental Breakfast',desc:'Croissant, fresh fruit, OJ & coffee',price:24,tag:''},
+  {id:'m2',cat:'breakfast',emoji:'🍳',name:'Full English Breakfast',desc:'Eggs, bacon, sausage, toast & beans',price:28,tag:'Best Seller'},
+  {id:'m3',cat:'breakfast',emoji:'🥞',name:'Pancake Stack',desc:'Buttermilk pancakes, maple syrup & berries',price:22,tag:''},
+  {id:'m4',cat:'breakfast',emoji:'🥑',name:'Avocado Toast',desc:'Sourdough, poached eggs & microgreens',price:18,tag:'Healthy'},
+  {id:'m5',cat:'mains',emoji:'🐟',name:'Grilled Salmon',desc:'Lemon butter sauce & seasonal vegetables',price:42,tag:'Chef Special'},
+  {id:'m6',cat:'mains',emoji:'🥩',name:'Prime Ribeye Steak',desc:'300g grass-fed, truffle fries & béarnaise',price:68,tag:'Signature'},
+  {id:'m7',cat:'mains',emoji:'🍝',name:'Pasta Carbonara',desc:'Fresh pasta, guanciale & aged parmesan',price:32,tag:''},
+  {id:'m8',cat:'mains',emoji:'🥗',name:'Caesar Salad',desc:'Romaine, croutons, parmesan & house dressing',price:18,tag:'Vegetarian'},
+  {id:'m9',cat:'mains',emoji:'🍔',name:'Wagyu Burger',desc:'Wagyu beef, truffle mayo, aged cheddar',price:36,tag:''},
+  {id:'m10',cat:'mains',emoji:'🍜',name:'Tom Yum Soup',desc:'Prawn, mushroom, lemongrass & coconut',price:22,tag:''},
+  {id:'m11',cat:'snacks',emoji:'🧀',name:'Cheese Board',desc:'Artisan cheeses, crackers & accompaniments',price:28,tag:'Sharing'},
+  {id:'m12',cat:'snacks',emoji:'🫒',name:'Antipasto Plate',desc:'Meats, olives, roasted peppers & bread',price:22,tag:'Sharing'},
+  {id:'m13',cat:'snacks',emoji:'🍟',name:'Truffle Fries',desc:'Hand-cut fries, truffle oil & parmesan',price:14,tag:''},
+  {id:'m14',cat:'snacks',emoji:'🥜',name:'Mixed Nuts & Dried Fruit',desc:'Premium selection from our pantry',price:10,tag:''},
+  {id:'m15',cat:'desserts',emoji:'🍮',name:'Crème Brûlée',desc:'Classic French custard, caramelized sugar',price:14,tag:''},
+  {id:'m16',cat:'desserts',emoji:'🍫',name:'Chocolate Fondant',desc:'Warm chocolate cake, vanilla ice cream',price:16,tag:'Best Seller'},
+  {id:'m17',cat:'desserts',emoji:'🍓',name:'Fresh Fruit Plate',desc:'Seasonal fruits with honey yogurt dip',price:16,tag:'Healthy'},
+  {id:'m18',cat:'drinks',emoji:'🍷',name:'Bottle of Wine',desc:'Curated selection — ask for recommendations',price:55,tag:''},
+  {id:'m19',cat:'drinks',emoji:'🍸',name:'Craft Cocktail',desc:"Bartender's signature creation",price:18,tag:''},
+  {id:'m20',cat:'drinks',emoji:'🥂',name:'Champagne (Moët)',desc:'750ml · Perfect for celebrating',price:95,tag:'Celebration'},
+  {id:'m21',cat:'drinks',emoji:'☕',name:'Coffee & Tea',desc:'Premium roast or herbal selection',price:6,tag:''},
+  {id:'m22',cat:'drinks',emoji:'🧃',name:'Fresh Juice',desc:'Orange, apple, or tropical blend',price:8,tag:''},
+];
+
+let activeMenuCat = 'all';
+
+function filterMenu(cat, btn) {
+  activeMenuCat = cat;
+  document.querySelectorAll('.mcat').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu();
+}
+
+function renderMenu() {
+  const items = activeMenuCat === 'all' ? menuItems : menuItems.filter(i => i.cat === activeMenuCat);
+  document.getElementById('menu-grid').innerHTML = items.map(item => `
+    <div class="menu-item" onclick="addToCart('${item.id}')">
+      <div class="mi-emoji">${item.emoji}</div>
+      <div class="mi-info">
+        <div class="mi-name">${item.name}</div>
+        <div class="mi-desc">${item.desc}</div>
+        <div class="mi-footer">
+          <span class="mi-price">$${item.price}</span>
+          ${item.tag ? `<span class="mi-tag">${item.tag}</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(id) {
+  const item = menuItems.find(i => i.id === id);
+  if (!cart[id]) cart[id] = {item, qty: 0};
+  cart[id].qty++;
+  renderCart();
+  showToast(`${item.name} added`, 'success');
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) delete cart[id];
+  renderCart();
+}
+
+function renderCart() {
+  const entries = Object.values(cart);
+  const count = entries.reduce((s,e) => s+e.qty, 0);
+  const subtotal = entries.reduce((s,e) => s + e.item.price * e.qty, 0);
+  const service = subtotal * 0.1;
+  const total = subtotal + service;
+
+  document.getElementById('cart-count').textContent = `${count} item${count!==1?'s':''}`;
+  document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+  document.getElementById('cart-service').textContent = `$${service.toFixed(2)}`;
+  document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+
+  if (entries.length === 0) {
+    document.getElementById('cart-list').innerHTML = '<div class="cart-empty">Add items from the menu</div>';
+    return;
+  }
+  document.getElementById('cart-list').innerHTML = entries.map(({item,qty}) => `
+    <div class="cart-row">
+      <span class="cart-row-name">${item.emoji} ${item.name}</span>
+      <div class="cart-row-qty">
+        <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+        <span class="qty-num">${qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+      </div>
+      <span class="cart-row-price">$${(item.price*qty).toFixed(2)}</span>
+    </div>
+  `).join('');
+}
+
+function placeOrder() {
+  const room = document.getElementById('guest-room').value.trim();
+  if (!room) { showToast('Please enter your room number first','error'); return; }
+  if (Object.keys(cart).length === 0) { showToast('Your cart is empty','error'); return; }
+  const entries = Object.values(cart);
+  const subtotal = entries.reduce((s,e) => s + e.item.price * e.qty, 0);
+  const total = (subtotal * 1.1).toFixed(2);
+  const details = entries.map(({item,qty}) => `${item.name} × ${qty}`).join(', ');
+  const note = document.getElementById('order-note').value;
+  const bookingId = document.getElementById('guest-booking-id').value.trim();
+
+  KWH.addOrder({
+    type: 'Room Service',
+    guestName: bookingId ? (KWH.getReservations().find(r=>r.id===bookingId)?.guestName || 'Guest') : 'Guest',
+    roomNum: room,
+    bookingId: bookingId || '—',
+    details: details + (note ? ` · Note: ${note}` : ''),
+    amount: `$${total}`,
+    status: 'pending',
+  });
+
+  cart = {};
+  renderCart();
+  document.getElementById('order-note').value = '';
+  showToast(`Order placed! Delivery to Room ${room} in 30–45 min`, 'success');
+  setTimeout(() => { if (confirm('View your orders dashboard?')) window.location.href = 'orders.html'; }, 1500);
+}
+
+// HOUSEKEEPING
+function selHK(el, name) {
+  document.querySelectorAll('.hk-svc').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel'); selectedHK = name;
+}
+function selTime(el) {
+  document.querySelectorAll('.time-pill').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel'); selectedTime = el.textContent;
+}
+function scheduleHK() {
+  const room = document.getElementById('guest-room').value.trim();
+  if (!room) { showToast('Please enter your room number','error'); return; }
+  if (!selectedHK) { showToast('Please select a housekeeping service','error'); return; }
+  if (!selectedTime) { showToast('Please select a time slot','error'); return; }
+  const notes = document.getElementById('hk-notes').value;
+  const bookingId = document.getElementById('guest-booking-id').value.trim();
+  KWH.addOrder({
+    type: 'Housekeeping',
+    guestName: bookingId ? (KWH.getReservations().find(r=>r.id===bookingId)?.guestName || 'Guest') : 'Guest',
+    roomNum: room,
+    bookingId: bookingId || '—',
+    details: `${selectedHK} — ${selectedTime}${notes ? ' · ' + notes : ''}`,
+    amount: 'Complimentary',
+    status: 'pending',
+  });
+  showToast(`Housekeeping (${selectedHK}) scheduled for ${selectedTime} · Room ${room}`, 'success');
+}
+
+// CONCIERGE
+function selCS(el, name) {
+  document.querySelectorAll('.cs-card').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel'); selectedCS = name;
+  document.getElementById('selected-service').textContent = `Request: ${name}`;
+}
+function submitConcierge() {
+  const room = document.getElementById('guest-room').value.trim();
+  if (!room) { showToast('Please enter your room number','error'); return; }
+  if (!selectedCS) { showToast('Please select a concierge service','error'); return; }
+  const details = document.getElementById('cs-details').value;
+  const date = document.getElementById('cs-date').value;
+  const time = document.getElementById('cs-time').value;
+  if (!details) { showToast('Please describe your request','error'); return; }
+  const bookingId = document.getElementById('guest-booking-id').value.trim();
+  KWH.addOrder({
+    type: 'Concierge',
+    guestName: bookingId ? (KWH.getReservations().find(r=>r.id===bookingId)?.guestName || 'Guest') : 'Guest',
+    roomNum: room,
+    bookingId: bookingId || '—',
+    details: `${selectedCS}${date?' · '+formatDate(date):''}${time?' @ '+time:''} · ${details}`,
+    amount: 'TBD',
+    status: 'pending',
+  });
+  document.getElementById('cs-details').value = '';
+  showToast(`Concierge request submitted! Our team will contact you shortly.`, 'success');
+}
+
+// SPA
+const spaItems = [
+  {name:'Swedish Massage',duration:'60 min',price:120},{name:'Deep Tissue Massage',duration:'90 min',price:180},
+  {name:'Hot Stone Therapy',duration:'75 min',price:160},{name:'Aromatherapy',duration:'60 min',price:140},
+  {name:'Facial Treatment',duration:'60 min',price:100},{name:'Couples Massage',duration:'90 min',price:300},
+];
+document.getElementById('spa-grid').innerHTML = spaItems.map(s=>`
+  <div class="spa-item"><div><div class="spa-name">${s.name}</div><div class="spa-duration">${s.duration}</div></div><div class="spa-price">$${s.price}</div></div>
+`).join('');
+
+function bookSpa() {
+  const room = document.getElementById('guest-room').value.trim();
+  if (!room) { showToast('Please enter your room number','error'); return; }
+  const treatment = document.getElementById('spa-treatment').value;
+  const date = document.getElementById('spa-date').value;
+  const bookingId = document.getElementById('guest-booking-id').value.trim();
+  KWH.addOrder({
+    type: 'Spa & Wellness',
+    guestName: bookingId ? (KWH.getReservations().find(r=>r.id===bookingId)?.guestName || 'Guest') : 'Guest',
+    roomNum: room,
+    bookingId: bookingId || '—',
+    details: treatment + (date ? ' · ' + formatDate(date) : ''),
+    amount: '$' + (treatment.match(/\$(\d+)/)||['','0'])[1],
+    status: 'pending',
+  });
+  showToast('Spa treatment booked! Check your orders for confirmation.', 'success');
+}
+
+// LAUNDRY
+const laundryData = [
+  {name:'Shirt / Blouse',price:6},{name:'Trousers / Jeans',price:8},
+  {name:'Jacket / Blazer',price:14},{name:'T-Shirt',price:5},
+  {name:'Socks / Underwear',price:3},{name:'Dress / Skirt',price:10},
+];
+const dryData = [
+  {name:'Suit (2-piece)',price:28},{name:'Evening Dress',price:24},
+  {name:'Overcoat',price:22},{name:'Tie / Scarf',price:8},
+  {name:'Sweater / Knitwear',price:16},{name:'Blanket',price:30},
+];
+document.getElementById('laundry-items').innerHTML = laundryData.map(i=>`<div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:8px 0;border-bottom:1px solid var(--border);"><span>${i.name}</span><span style="color:var(--gold);font-weight:600;">$${i.price}</span></div>`).join('');
+document.getElementById('drycleaning-items').innerHTML = dryData.map(i=>`<div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:8px 0;border-bottom:1px solid var(--border);"><span>${i.name}</span><span style="color:var(--gold);font-weight:600;">$${i.price}</span></div>`).join('');
+
+function requestLaundry() {
+  const room = document.getElementById('guest-room').value.trim();
+  if (!room) { showToast('Please enter your room number','error'); return; }
+  const notes = document.getElementById('laundry-notes').value;
+  const bookingId = document.getElementById('guest-booking-id').value.trim();
+  KWH.addOrder({
+    type: 'Laundry',
+    guestName: bookingId ? (KWH.getReservations().find(r=>r.id===bookingId)?.guestName || 'Guest') : 'Guest',
+    roomNum: room,
+    bookingId: bookingId || '—',
+    details: 'Laundry pickup requested' + (notes ? ' · ' + notes : ''),
+    amount: 'TBD after collection',
+    status: 'pending',
+  });
+  showToast(`Laundry pickup requested for Room ${room}. Our team will collect within 30 minutes.`, 'success');
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function updateRoomDisplay() {
+  const room = document.getElementById('guest-room').value.trim();
+  const bid = document.getElementById('guest-booking-id').value.trim();
+  const el = document.getElementById('room-info-text');
+  if (room && bid) el.textContent = `Ready to order for Room ${room} · Booking ${bid}`;
+  else if (room) el.textContent = `Ready to order for Room ${room}`;
+  else el.textContent = 'Enter your room number to place orders';
+}
+
+document.getElementById('spa-date').value = todayStr();
+renderMenu();
+renderCart();
+</script>
+</body>
+</html>
